@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>דוח ניהול סיכונים - קיץ בינה מלאכותית 2026</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #2c3e50;
+}
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: rgba(255,255,255,0.98);
+  border-radius: 20px;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+  overflow: hidden;
+}
+.header {
+  background: linear-gradient(135deg, #1a3a5c 0%, #2c3e50 100%);
+  color: white;
+  padding: 50px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+  opacity: 0.3;
+}
+.header h1 { font-size: 2.8em; margin-bottom: 12px; position: relative; z-index: 1; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+.header .subtitle { font-size: 1.3em; opacity: 0.9; position: relative; z-index: 1; margin-bottom: 8px; }
+.date-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.2);
+  padding: 8px 18px; border-radius: 20px; font-size: 0.9em; margin-top: 12px;
+  backdrop-filter: blur(10px); position: relative; z-index: 1;
+}
+.edit-toggle {
+  position: fixed; top: 20px; left: 20px;
+  background: #3498db; color: white; border: none;
+  padding: 13px 22px; border-radius: 25px; cursor: pointer;
+  font-size: 0.95em; font-weight: bold;
+  box-shadow: 0 4px 15px rgba(52,152,219,0.4); z-index: 1000; transition: all 0.3s ease;
+}
+.edit-toggle:hover { background: #2980b9; transform: translateY(-2px); }
+.edit-toggle.active { background: #27ae60; }
+.pdf-export {
+  position: fixed; top: 75px; left: 20px;
+  background: #e74c3c; color: white; border: none;
+  padding: 13px 22px; border-radius: 25px; cursor: pointer;
+  font-size: 0.95em; font-weight: bold;
+  box-shadow: 0 4px 15px rgba(231,76,60,0.4); z-index: 1000; transition: all 0.3s ease;
+}
+.pdf-export:hover { background: #c0392b; transform: translateY(-2px); }
+.success-message {
+  position: fixed; top: 100px; right: 20px;
+  background: #27ae60; color: white;
+  padding: 15px 25px; border-radius: 10px; font-weight: bold;
+  opacity: 0; transform: translateX(400px); transition: all 0.3s ease; z-index: 1001;
+}
+.success-message.show { opacity: 1; transform: translateX(0); }
+.editable { padding: 3px; border-radius: 3px; transition: all 0.3s ease; }
+.editable[contenteditable="true"] {
+  background: rgba(52,152,219,0.1); border: 2px dashed #3498db;
+  outline: none; cursor: text; padding: 5px;
+}
+.nav-menu {
+  position: sticky; top: 0;
+  background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+  z-index: 1000; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.nav-links { display: flex; justify-content: center; padding: 0; list-style: none; margin: 0; }
+.nav-links li { flex: 1; }
+.nav-links a {
+  display: block; padding: 16px 10px; color: #bdc3c7;
+  text-decoration: none; text-align: center; font-weight: 600; font-size: 0.85em;
+  transition: all 0.3s ease; border-left: 1px solid #2c3e50; position: relative;
+}
+.nav-links li:first-child a { border-left: none; }
+.nav-links a:hover { background: #2c3e50; color: white; }
+.section { scroll-margin-top: 80px; }
+.section-header {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white; padding: 25px 40px; font-size: 2em; font-weight: bold;
+  text-align: center; position: relative;
+}
+.section-header::after {
+  content: ''; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%);
+  width: 70px; height: 5px; background: rgba(255,255,255,0.8); border-radius: 3px;
+}
+.project-overview { padding: 40px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); }
+.overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; margin-top: 25px; }
+.overview-card {
+  background: white; padding: 22px; border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08); border-top: 4px solid #3498db; transition: all 0.3s ease;
+}
+.overview-card:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(0,0,0,0.12); }
+.overview-card h4 { color: #2c3e50; margin-bottom: 10px; font-size: 1.1em; display: flex; align-items: center; gap: 8px; }
+.icon { font-size: 1.4em; }
+.goals-section { background: white; margin: 28px 40px; padding: 28px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+.goals-section h3 { color: #2c3e50; margin-bottom: 18px; font-size: 1.4em; text-align: center; }
+.goal-item, .deliverable-item {
+  background: #f8f9fa; margin: 12px 0; padding: 18px; border-radius: 10px;
+  border-right: 4px solid #27ae60; transition: all 0.3s ease;
+}
+.goal-item:hover, .deliverable-item:hover { background: #e9ecef; transform: translateX(-5px); }
+.risks-container { padding: 40px; background: white; }
+.risk-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; margin-bottom: 35px; }
+.summary-card {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  padding: 22px; border-radius: 15px; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+.summary-number { font-size: 3em; font-weight: bold; margin-bottom: 8px; }
+.very-high { color: #e74c3c; }
+.high { color: #f39c12; }
+.medium { color: #e8b800; }
+.low { color: #27ae60; }
+.risks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 25px; margin-top: 28px; }
+.risk-card {
+  background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  padding: 28px; transition: all 0.3s ease; border-top: 6px solid; position: relative; overflow: hidden;
+}
+.risk-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+.risk-very-high { border-top-color: #e74c3c; }
+.risk-high { border-top-color: #f39c12; }
+.risk-medium { border-top-color: #e8b800; }
+.risk-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; gap: 12px; }
+.risk-title { font-size: 1.25em; font-weight: bold; color: #2c3e50; flex: 1; }
+.risk-severity { padding: 7px 14px; border-radius: 25px; font-size: 0.8em; font-weight: bold; color: white; white-space: nowrap; }
+.severity-very-high { background: #e74c3c; }
+.severity-high { background: #f39c12; }
+.severity-medium { background: #e8b800; color: #2c3e50; }
+.risk-metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 18px 0; text-align: center; }
+.metric { background: #f8f9fa; padding: 14px; border-radius: 10px; }
+.metric-value { font-size: 1.7em; font-weight: bold; color: #2c3e50; }
+.metric-label { font-size: 0.85em; color: #7f8c8d; margin-top: 4px; }
+.risk-description {
+  color: #34495e; line-height: 1.7; background: #f8f9fa;
+  padding: 18px; border-radius: 10px; margin-top: 14px; border-right: 4px solid #bdc3c7;
+}
+.risk-impact { margin-top: 18px; }
+.impact-title { font-weight: bold; color: #e74c3c; margin-bottom: 8px; }
+.impact-list { list-style: none; padding-right: 12px; }
+.impact-list li { padding: 7px 0; border-bottom: 1px solid #ecf0f1; }
+.impact-list li::before { content: '⚠️'; margin-left: 8px; }
+.opportunity-title { font-weight: bold; color: #27ae60; margin-top: 18px; margin-bottom: 8px; }
+.opportunity-list { list-style: none; padding-right: 12px; }
+.opportunity-list li { padding: 7px 0; border-bottom: 1px solid #ecf0f1; }
+.opportunity-list li::before { content: '✅'; margin-left: 8px; }
+.strategies-section { padding: 50px 40px; background: linear-gradient(135deg, #ecf0f1 0%, #dfe6e9 100%); }
+.strategy-card {
+  background: white; margin: 28px 0; border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1); overflow: hidden; transition: all 0.3s ease;
+}
+.strategy-card:hover { transform: translateY(-5px); box-shadow: 0 25px 50px rgba(0,0,0,0.15); }
+.strategy-header {
+  background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+  color: white; padding: 22px 28px; font-weight: bold; font-size: 1.25em;
+}
+.strategy-content { padding: 28px; }
+.strategy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 18px; }
+.strategy-item {
+  background: #f8f9fa; padding: 18px; border-radius: 12px;
+  border-right: 4px solid #27ae60; transition: all 0.3s ease;
+}
+.strategy-item:hover { background: #e9ecef; transform: translateX(-3px); }
+.strategy-item h5 { color: #27ae60; margin-bottom: 7px; font-size: 1.05em; }
+.timeline-badge {
+  display: inline-block; background: #3498db; color: white;
+  padding: 4px 12px; border-radius: 15px; font-size: 0.8em; margin-top: 8px;
+}
+.kpi-badge {
+  display: inline-block; background: #8e44ad; color: white;
+  padding: 4px 12px; border-radius: 15px; font-size: 0.8em; margin-top: 5px; margin-right: 5px;
+}
+.innovation-section {
+  background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+  color: white; padding: 50px 40px; text-align: center;
+}
+.innovation-score { font-size: 5em; font-weight: bold; margin: 28px 0; text-shadow: 3px 3px 6px rgba(0,0,0,0.3); }
+.innovation-score-label { font-size: 1.4em; opacity: 0.9; margin-top: -15px; margin-bottom: 15px; }
+.innovation-components { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; margin-top: 35px; }
+.component-card {
+  background: rgba(255,255,255,0.15); padding: 22px; border-radius: 15px;
+  backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.2); transition: all 0.3s ease;
+}
+.component-card:hover { background: rgba(255,255,255,0.22); transform: translateY(-3px); }
+.component-score { font-size: 2.4em; font-weight: bold; color: #f39c12; margin-bottom: 8px; }
+.component-title { font-size: 1.05em; font-weight: bold; margin-bottom: 8px; }
+.innovation-reg-section { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 50px 40px; }
+.summary-box {
+  background: white; padding: 28px; border-radius: 15px; margin: 25px 0;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+.committee-recommendations {
+  background: #f0f8ff; padding: 22px; border-radius: 15px; margin-top: 25px;
+  border-left: 6px solid #3498db; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+.committee-recommendations h4 { color: #34495e; font-size: 1.3em; margin-bottom: 12px; }
+.regulation-section { padding: 40px; background: #ecf0f1; }
+.regulation-table { width: 100%; background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 8px 25px rgba(0,0,0,0.08); margin: 18px 0; }
+.regulation-table th, .regulation-table td { padding: 18px; text-align: right; border-bottom: 1px solid #ecf0f1; vertical-align: top; }
+.regulation-table th { background: #34495e; color: white; font-weight: bold; }
+.regulation-table tr:hover { background: #f8f9fa; }
+.badge-full { background: #27ae60; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85em; font-weight: bold; }
+.badge-partial { background: #f39c12; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85em; font-weight: bold; }
+.badge-dev { background: #3498db; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85em; font-weight: bold; }
+.badge-improve { background: #e74c3c; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85em; font-weight: bold; }
+.executive-section { padding: 50px 40px; background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); color: white; }
+.exec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; margin: 28px 0; }
+.exec-card {
+  background: rgba(255,255,255,0.1); padding: 22px; border-radius: 15px;
+  backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.15); transition: all 0.3s ease;
+}
+.exec-card:hover { background: rgba(255,255,255,0.17); }
+.exec-card h4 { font-size: 1.1em; margin-bottom: 10px; color: #f39c12; }
+.recommendations-list { background: rgba(255,255,255,0.08); padding: 25px; border-radius: 15px; margin-top: 20px; }
+.recommendations-list h3 { margin-bottom: 18px; font-size: 1.3em; color: #f39c12; }
+.rec-item { background: rgba(255,255,255,0.08); margin: 12px 0; padding: 16px; border-radius: 10px; border-right: 4px solid #f39c12; }
+.footer { background: #1a252f; color: #bdc3c7; text-align: center; padding: 30px; font-size: 0.9em; }
+.footer strong { color: #3498db; }
+.back-to-top {
+  position: fixed; bottom: 30px; left: 30px;
+  background: #3498db; color: white;
+  width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 4px 15px rgba(52,152,219,0.4);
+  transition: all 0.3s ease; z-index: 1000; opacity: 0; transform: translateY(20px); border: none; font-size: 1.3em;
+}
+.back-to-top.visible { opacity: 1; transform: translateY(0); }
+.back-to-top:hover { background: #2980b9; transform: translateY(-3px); }
+html { scroll-behavior: smooth; }
+@media (max-width: 768px) {
+  .header h1 { font-size: 2em; }
+  .nav-links { flex-direction: column; }
+  .nav-links a { border-left: none; border-bottom: 1px solid #2c3e50; font-size: 0.8em; }
+  .risks-grid, .overview-grid, .innovation-components { grid-template-columns: 1fr; }
+  .innovation-score { font-size: 3.5em; }
+  .risk-header { flex-direction: column; }
+  .risk-metrics { grid-template-columns: 1fr; }
+  .edit-toggle { top: 10px; left: 10px; padding: 10px 16px; font-size: 0.85em; }
+  .pdf-export { top: 60px; left: 10px; padding: 10px 16px; font-size: 0.85em; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <button class="edit-toggle" onclick="toggleEdit()">🎨 התחל עריכה</button>
+  <button class="pdf-export" onclick="window.print()">📄 ייצוא ל-PDF</button>
+  <div class="success-message" id="successMessage">✅ מצב עריכה הופעל!</div>
+  <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <header class="header">
+    <h1 class="editable">⚠️ דוח ניהול סיכונים</h1>
+    <div class="subtitle editable">קיץ בינה מלאכותית 2026 — כלים טכנולוגיים במסלול ארגז חול | משרד החינוך</div>
+    <div class="date-badge editable">אחראי: גד מרגי — מנהל אבטחת המידע והסייבר • מאי 2026</div>
+  </header>
+
+  <nav class="nav-menu">
+    <ul class="nav-links">
+      <li><a href="#project">📋 הגדרת הפרויקט</a></li>
+      <li><a href="#risks">⚠️ ניהול סיכונים</a></li>
+      <li><a href="#strategies">📈 תוכנית התמודדות</a></li>
+      <li><a href="#innovation-reg">🚀 אסדרת חדשנות</a></li>
+      <li><a href="#innovation-level">📊 רמת החדשנות</a></li>
+      <li><a href="#regulation-compliance">✅ התאמה לאסדרה</a></li>
+      <li><a href="#executive-summary">📝 סיכום מנהלים</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="project" class="section">
+    <div class="section-header editable">📋 הגדרת הפרויקט</div>
+    <div class="project-overview">
+      <h2 style="text-align:center;color:#2c3e50;font-size:2em;margin-bottom:25px;" class="editable">פרטי הפרויקט</h2>
+      <div class="overview-grid">
+        <div class="overview-card">
+          <h4><span class="icon">👤</span><span class="editable">אחראי פרויקט</span></h4>
+          <p class="editable">גד מרגי — מנהל אבטחת המידע והסייבר<br>משרד החינוך<br>התוכנית הלאומית לבינה מלאכותית</p>
+        </div>
+        <div class="overview-card">
+          <h4><span class="icon">🏢</span><span class="editable">ארגון</span></h4>
+          <p class="editable">משרד החינוך — התוכנית הלאומית לבינה מלאכותית<br>בשותפות: רשויות מקומיות<br>ספקים חיצוניים — מסלול ארגז חול</p>
+        </div>
+        <div class="overview-card">
+          <h4><span class="icon">🌍</span><span class="editable">היקף הפרויקט</span></h4>
+          <p class="editable">קהל יעד: תלמידי כיתות ז'–ט'<br>מודל: היברידי (מקוון ופיזי)<br>5 ימי פעילות | 21.6.26–2.7.26</p>
+        </div>
+        <div class="overview-card">
+          <h4><span class="icon">📅</span><span class="editable">לוח זמנים</span></h4>
+          <p class="editable">הגשת הצעות: עד מועד שיפורסם<br>אישור ארגז חול: עד 15.6.2026<br>הפעלה: 21.6.2026–2.7.2026</p>
+        </div>
+        <div class="overview-card">
+          <h4><span class="icon">🤖</span><span class="editable">סוג החדשנות</span></h4>
+          <p class="editable">כלים טכנולוגיים שטרם אושרו בקטלוג<br>מסלול ארגז חול רגולטורי<br>התנסות מוגבלת בזמן — 14 יום</p>
+        </div>
+        <div class="overview-card">
+          <h4><span class="icon">📋</span><span class="editable">סטטוס רגולטורי</span></h4>
+          <p class="editable">מסלול א': כלים שטרם נכנסו לקטלוג<br>נדרש עמידה ברף מינימלי — ארגז חול<br>אחראי בדיקה: גד מרגי — אבטחת מידע</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="goals-section">
+      <h3 class="editable">🎯 מטרות הפרויקט</h3>
+      <div class="goal-item editable"><strong>1. קידום כשירות בינה מלאכותית בקרב תלמידי חטיבות הביניים</strong><br>חשיפה לעולמות תוכן של AI — אתיקה, חשיבה ביקורתית ויצירתיות — לפי מודל הכשירות של משרד החינוך</div>
+      <div class="goal-item editable"><strong>2. התנסות בכלים טכנולוגיים חדשניים שטרם אושרו בקטלוג</strong><br>מסגרת ארגז חול מבוקרת — 5 ימי פעילות, היקף מוגדר, בפיקוח אבטחת מידע</div>
+      <div class="goal-item editable"><strong>3. בניית מאגר ספקים (Market Place) לרשויות המקומיות</strong><br>הנגשת פתרונות מגוונים לרשויות לפי צרכן ותקציבן — ללא מחויבות ישירה של משרד החינוך</div>
+      <div class="goal-item editable"><strong>4. יצירת תשתית בדיקה לאישור עתידי של כלים לקטלוג</strong><br>הפיילוט משמש כסביבת הערכה — נתונים על אפקטיביות יועברו למשרד לקראת אישור מלא</div>
+    </div>
+
+    <div class="goals-section">
+      <h3 class="editable">📋 תוצרים מצופים</h3>
+      <div class="deliverable-item editable"><strong>מאגר ספקים מאושר (Market Place)</strong> — גופים שעמדו ברף המינימלי של ארגז החול, מונגש לרשויות</div>
+      <div class="deliverable-item editable"><strong>מחוון ניהול סיכונים לכל כלי</strong> — הערכת אבטחת מידע, פרטיות, בשלות ספק ותיחום לפי דרישות הרף המינימלי</div>
+      <div class="deliverable-item editable"><strong>נתוני אפקטיביות</strong> — כל ספק מעביר למשרד נתונים על אפקטיביות המהלך לאחר הפעילות</div>
+      <div class="deliverable-item editable"><strong>תשתית לאישור עתידי בקטלוג</strong> — ממצאי הפיילוט משמשים בסיס לקביעה האם לאשר הכלי לקטלוג הרשמי</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: RISKS -->
+  <section id="risks" class="section">
+    <div class="section-header editable">⚠️ ניהול סיכונים</div>
+    <div class="risks-container">
+      <div class="risk-summary">
+        <div class="summary-card">
+          <div class="summary-number very-high editable">2</div>
+          <div class="editable">סיכונים בחומרה<br><strong>גבוהה</strong></div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-number medium editable">1</div>
+          <div class="editable">סיכונים בחומרה<br><strong>בינונית</strong></div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-number low editable">3</div>
+          <div class="editable">סה"כ<br><strong>סיכונים ממופים</strong></div>
+        </div>
+      </div>
+
+      <div class="risks-grid">
+
+        <!-- RISK 1 -->
+        <div class="risk-card risk-very-high">
+          <div class="risk-header">
+            <div class="risk-title editable">🔐 חשיפת מידע אישי של תלמידים קטינים לכלי שטרם עמד בתקני אבטחת מידע מאושרים</div>
+            <div class="risk-severity severity-very-high editable">חומרה גבוהה מאוד</div>
+          </div>
+          <div class="risk-metrics">
+            <div class="metric">
+              <div class="metric-value editable">9</div>
+              <div class="metric-label editable">הסתברות</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value editable">9</div>
+              <div class="metric-label editable">עוצמת נזק</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value editable">81</div>
+              <div class="metric-label editable">דרגת חומרה</div>
+            </div>
+          </div>
+          <div class="risk-description editable">
+            הרף המינימלי של ארגז החול דורש עמידה בתקן ISO, מבדקי PT וחיבור להזדהות אחידה. אולם ספק המציע כלי שטרם אושר בקטלוג עשוי שלא לעמוד בדרישות אלו בפועל. כאשר קטינים (גיל ז'–ט') משתמשים בכלי, כל מידע שנאסף — שמות, נתוני שימוש, תוצרי למידה — חייב להיות מוגן לפי חוק הגנת הפרטיות. תקופת ההתנסות הקצרה (14 יום) אינה מאפשרת ביקורת ביטחונית מלאה לפני הפעלה בשטח.
+          </div>
+          <div class="risk-impact">
+            <div class="impact-title editable">השלכות אפשריות:</div>
+            <ul class="impact-list">
+              <li class="editable">דליפת מידע אישי של קטינים לגורם שלישי — חשיפה משפטית של משרד החינוך והרשות המקומית לפי חוק הגנת הפרטיות</li>
+              <li class="editable">איסוף נתוני תלמידים ללא הסכמה מדעת — ספק עלול לעשות שימוש מסחרי בנתונים שנאספו במהלך הפיילוט</li>
+              <li class="editable">פגיעה במוניטין משרד החינוך בשל אירוע סייבר בכלי שאישר לשימוש בלא בדיקה מלאה</li>
+            </ul>
+            <div class="opportunity-title editable">הזדמנויות שנוצרות:</div>
+            <ul class="opportunity-list">
+              <li class="editable">פיתוח מחוון אבטחת מידע סטנדרטי לבדיקת כלים — שישמש תשתית קבועה לאישור כלים לקטלוג בעתיד</li>
+              <li class="editable">הגדרת "סביבת ניסוי מבודדת" — כלי מופעל על נתונים אנונימיים בלבד, ללא קישור לזהות תלמיד אמיתי</li>
+              <li class="editable">יצירת תהליך מהיר לאישור כלים — Fast Track לקטלוג לכלים שעמדו בארגז החול ולא הניבו אירוע</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- RISK 2 -->
+        <div class="risk-card risk-high">
+          <div class="risk-header">
+            <div class="risk-title editable">🏢 ספק שאינו בעל יכולת תפעולית — כשל בסביבה, ביצועים ותמיכה בזמן הפעילות</div>
+            <div class="risk-severity severity-high editable">חומרה גבוהה</div>
+          </div>
+          <div class="risk-metrics">
+            <div class="metric">
+              <div class="metric-value editable">8</div>
+              <div class="metric-label editable">הסתברות</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value editable">8</div>
+              <div class="metric-label editable">עוצמת נזק</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value editable">64</div>
+              <div class="metric-label editable">דרגת חומרה</div>
+            </div>
+          </div>
+          <div class="risk-description editable">
+            הרף המינימלי דורש מידע מלא על היזם/ספק ובשלות המוצר לפני הפעלה. ספק קטן או סטארטאפ מוקדם עשוי להציג מוצר מבטיח אך לא להיות מסוגל לספק סביבה יציבה לעומסי תלמידים רבים בו-זמנית, תמיכה טכנית פעילה בשעות הפעילות ותחזוקה שוטפת. כשל טכני בעצמת מכינת הקיץ — כאשר תלמידים נמצאים בשטח ומצפים לחוויה — גורר נזק מיידי לחינוך ולמוניטין.
+          </div>
+          <div class="risk-impact">
+            <div class="impact-title editable">השלכות אפשריות:</div>
+            <ul class="impact-list">
+              <li class="editable">קריסת מערכת בעת פעילות — עצירת פעילות חינוכית לאלפי תלמידים ללא חלופה מוכנה</li>
+              <li class="editable">ספק ללא מענה תמיכה — בעיה טכנית שאינה נפתרת בזמן אמת מותירה מורים ותלמידים ללא כלי</li>
+              <li class="editable">ספק שנסגר או נסוג — אין רציפות שירות, נתונים שנצברו עלולים ללכת לאיבוד</li>
+            </ul>
+            <div class="opportunity-title editable">הזדמנויות שנוצרות:</div>
+            <ul class="opportunity-list">
+              <li class="editable">הגדרת SLA מחייב לספק — זמינות מינימלית, זמן תגובה לתמיכה ומנגנון פיצוי על השבתה</li>
+              <li class="editable">בדיקת עומסים מחייבת לפני הפעלה — הספק מוכיח יכולת לנהל היקף משתמשים פוטנציאלי ללא פגיעה בביצועים</li>
+              <li class="editable">תוכנית גיבוי פדגוגית — כל רשות מוגדרת עם פעילות חלופית אם הכלי הטכנולוגי אינו זמין</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- RISK 3 -->
+        <div class="risk-card risk-medium">
+          <div class="risk-header">
+            <div class="risk-title editable">📏 תיחום לא ברור — הרחבה בלתי מבוקרת של היקף השימוש מעבר לפיילוט המוגדר</div>
+            <div class="risk-severity severity-medium editable">חומרה בינונית</div>
+          </div>
+          <div class="risk-metrics">
+            <div class="metric">
+              <div class="metric-value editable">7</div>
+              <div class="metric-label editable">הסתברות</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value editable">6</div>
+              <div class="metric-label editable">עוצמת נזק</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value editable">42</div>
+              <div class="metric-label editable">דרגת חומרה</div>
+            </div>
+          </div>
+          <div class="risk-description editable">
+            הרף המינימלי של ארגז החול דורש תיחום מפורש: מספר תלמידים/מורים, משך הזמן וסוג המידע שינוהל בסביבה. בפועל, רשויות מקומיות עשויות להרחיב שימוש בכלי מעבר להיקף הפיילוט — ללא קבלת אישור מחודש. כמו כן, ספק עשוי לנצל את הנוכחות כדי לגבות נתונים מעבר למוסכם, לפנות ישירות לתלמידים/הורים או להרחיב את ממשק הכלי במהלך הפעילות.
+          </div>
+          <div class="risk-impact">
+            <div class="impact-title editable">השלכות אפשריות:</div>
+            <ul class="impact-list">
+              <li class="editable">שימוש בכלי מעבר לתקופה או להיקף שאושרו — הכלי ממשיך לפעול אחרי מכינת הקיץ ללא בסיס משפטי</li>
+              <li class="editable">איסוף מידע מעבר לסוג שהוגדר — נתונים שנאספו "בדרך" שאינם חלק מהתיחום המקורי</li>
+              <li class="editable">הרשות מתקשרת ישירות עם הספק מעבר לתנאי המאגר — עקיפת מנגנוני הבקרה של משרד החינוך</li>
+            </ul>
+            <div class="opportunity-title editable">הזדמנויות שנוצרות:</div>
+            <ul class="opportunity-list">
+              <li class="editable">חוזה תיחום מחייב — הסכם מפורש הכולל: מספר משתמשים, תאריכי תחילה וסיום, סוגי מידע מותרים ומנגנון כיבוי</li>
+              <li class="editable">דשבורד מעקב בזמן אמת — גד מרגי מקבל דיווח על היקפי שימוש בפועל לעומת היקף שאושר</li>
+              <li class="editable">תיחום שקוף לרשויות — הנחיות ברורות לרשויות על מה מותר ואסור בשימוש בכלים מהמאגר</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: STRATEGIES -->
+  <section id="strategies" class="section">
+    <div class="section-header editable">📈 תוכנית התמודדות</div>
+    <div class="strategies-section">
+
+      <div class="strategy-card">
+        <div class="strategy-header editable">🔐 אסטרטגיה 1 — מחוון אבטחת מידע מחייב לפני כניסה למאגר</div>
+        <div class="strategy-content">
+          <p class="editable" style="color:#34495e;margin-bottom:18px;">כל כלי במסלול ארגז חול יעבור הערכת אבטחת מידע מחייבת לפי המחוון שיגדיר גד מרגי — לפני כניסתו למאגר הספקים, לפני כל שימוש בפועל עם תלמידים.</p>
+          <div class="strategy-grid">
+            <div class="strategy-item">
+              <h5 class="editable">📋 המחוון המינימלי</h5>
+              <p class="editable">סוג המידע הנאסף, עמידה בתקן ISO רלוונטי, מבדקי PT שבוצעו, חיבור להזדהות אחידה של המשרד — 4 שדות חובה</p>
+              <span class="timeline-badge">עד 1.6.2026</span>
+            </div>
+            <div class="strategy-item">
+              <h5 class="editable">🧪 סביבת ניסוי אנונימית</h5>
+              <p class="editable">כל כלי שלא השלים אישור ISO יופעל על נתונים אנונימיים בלבד — ללא שם תלמיד, ת"ז או פרטים מזהים</p>
+              <span class="timeline-badge">תנאי ברזל — מוחלט</span>
+            </div>
+            <div class="strategy-item">
+              <h5 class="editable">📊 מדד הצלחה</h5>
+              <p class="editable">0 אירועי דליפת מידע | 100% ספקים חתמו על הצהרת פרטיות | ביקורת אבטחה אחרי הפיילוט</p>
+              <span class="kpi-badge">KPI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-card">
+        <div class="strategy-header editable">🏢 אסטרטגיה 2 — הערכת בשלות ספק ותיחום מחייב לפני הפעלה</div>
+        <div class="strategy-content">
+          <p class="editable" style="color:#34495e;margin-bottom:18px;">לפני כניסה למאגר — כל ספק יצהיר על יכולותיו התפעוליות ויחתום על הסכם תיחום מפורש הכולל היקף, זמן וסוג מידע.</p>
+          <div class="strategy-grid">
+            <div class="strategy-item">
+              <h5 class="editable">📊 בדיקת עומסים</h5>
+              <p class="editable">הספק מוכיח מספר משתמשים מקסימלי בו-זמנית ללא פגיעה בביצועים — תנאי כניסה למאגר ולא רק הצהרה</p>
+              <span class="timeline-badge">לפני 15.6.2026</span>
+            </div>
+            <div class="strategy-item">
+              <h5 class="editable">📝 הסכם תיחום מחייב</h5>
+              <p class="editable">מספר תלמידים/מורים, תאריך תחילה וסיום, סוגי מידע מותרים, מנגנון כיבוי — נחתם לפני כל התקשרות</p>
+              <span class="timeline-badge">תנאי מחייב</span>
+            </div>
+            <div class="strategy-item">
+              <h5 class="editable">📊 מדד הצלחה</h5>
+              <p class="editable">0 כשלי מערכת במהלך ימי הפעילות | זמן תגובת תמיכה מתחת ל-2 שעות | כל ספק מסר נתוני אפקטיביות</p>
+              <span class="kpi-badge">KPI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 4: INNOVATION REG -->
+  <section id="innovation-reg" class="section">
+    <div class="section-header editable">🚀 אסדרת חדשנות</div>
+    <div class="innovation-reg-section">
+      <div class="summary-box">
+        <h3 style="color:#8e44ad;margin-bottom:15px;" class="editable">הגדרת רמת החדשנות — ארגז חול לכלים טכנולוגיים בחינוך</h3>
+        <p class="editable" style="color:#34495e;line-height:1.8;">
+          מכינת קיץ 2026 מהווה <strong>חדשנות רגולטורית מבוקרת</strong> — לא שינוי פדגוגי עמוק, אלא מסגרת מוסדרת להתנסות בכלים שטרם עברו את מסלול האישור הרגיל. הייחוד הוא בכך שמשרד החינוך בוחר <em>במכוון</em> להפעיל כלים שטרם אישר, תוך הגדרת גבולות ברורים: 5 ימים, קהל מוגדר, תיחום מידע ומחוון בדיקה. זהו יישום קלאסי של ארגז חול רגולטורי (Regulatory Sandbox) — ניסוי בסביבה מבוקרת לפני אישור רחב.
+        </p>
+        <p class="editable" style="color:#34495e;line-height:1.8;margin-top:12px;">
+          עקרונות RRI הנדרשים: <strong>שלומות ומוגנות</strong> (קטינים — חייבת מסגרת הגנה על מידע מוחלטת), <strong>שקיפות</strong> (הרשות והורים יודעים שהכלי אינו מאושר עדיין), <strong>אחריותיות</strong> (גד מרגי אחראי אישית לאישור כל כלי לפני הפעלה), <strong>מידתיות</strong> (היקף מוגבל — לא יותר ממה שנדרש לפיילוט).
+        </p>
+      </div>
+      <div class="committee-recommendations">
+        <h4>🏛️ המלצת ועדת המשנה לאסדרת חדשנות</h4>
+        <p class="editable" style="color:#34495e;line-height:1.8;">
+          בהתאם לסעיף 5.2.3 בחוזר המנכ"ל, מומלץ לאשר את הפעלת הכלים הטכנולוגיים כ<strong>ארגז חול רגולטורי מוגבל בזמן</strong> — בתנאים: (1) כל כלי עבר מחוון אבטחת מידע בפיקוח גד מרגי לפני 15.6.2026; (2) נתונים נאספים אנונימית בלבד לכלים שלא השלימו ISO; (3) הסכם תיחום מחייב עם כל ספק — מספר משתמשים, מועד סיום, סוג מידע; (4) ביקורת פנימית של אבטחת מידע לאחר הפיילוט; (5) ממצאים מועברים למסלול אישור הקטלוג הרגיל.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: INNOVATION LEVEL -->
+  <section id="innovation-level" class="section">
+    <div class="section-header editable">📊 רמת החדשנות בפרויקט</div>
+    <div class="innovation-section">
+      <h2 class="editable" style="font-size:1.6em;margin-bottom:5px;">ציון חדשנות כולל</h2>
+      <div class="innovation-score editable">6.5</div>
+      <div class="innovation-score-label editable">/ 10 — חדשנות רגולטורית בינונית-גבוהה</div>
+      <p class="editable" style="opacity:0.85;max-width:700px;margin:0 auto;">ממוצע 4 רכיבי החדשנות — מסגרת ארגז חול מבוקרת, לא שינוי פדגוגי מהפכני. הסיכון המרכזי הוא רגולטורי ואבטחתי, לא פדגוגי</p>
+      <div class="innovation-components">
+        <div class="component-card">
+          <div class="component-score editable">5</div>
+          <div class="component-title editable">השפעה פדגוגית</div>
+          <p class="editable" style="opacity:0.85;font-size:0.95em;">5 ימי פעילות בלבד — לא שינוי מערכתי. חשיפה לכלי AI חדשני אך ללא שינוי תפקיד המורה או מבנה הלמידה</p>
+        </div>
+        <div class="component-card">
+          <div class="component-score editable">7</div>
+          <div class="component-title editable">מורכבות טכנולוגית</div>
+          <p class="editable" style="opacity:0.85;font-size:0.95em;">כלים שטרם אושרו — רמת אי-ודאות טכנולוגית גבוהה. שונות רבה בין ספקים: סטארטאפ צעיר לעומת חברה בשלה</p>
+        </div>
+        <div class="component-card">
+          <div class="component-score editable">6</div>
+          <div class="component-title editable">שינוי ארגוני</div>
+          <p class="editable" style="opacity:0.85;font-size:0.95em;">שיתוף רשויות מקומיות, ספקים חיצוניים ומשרד החינוך — מנגנון Market Place חדש שדורש תיאום רב-גופי</p>
+        </div>
+        <div class="component-card">
+          <div class="component-score editable">8</div>
+          <div class="component-title editable">סיכון טכנולוגי</div>
+          <p class="editable" style="opacity:0.85;font-size:0.95em;">כלים ללא אישור קטלוג — אי ודאות גבוהה באבטחת מידע, פרטיות קטינים ויציבות תפעולית של ספקים חדשים</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: REGULATION -->
+  <section id="regulation-compliance" class="section">
+    <div class="section-header editable">✅ התאמה לדרישות אסדרה</div>
+    <div class="regulation-section">
+      <table class="regulation-table">
+        <thead>
+          <tr>
+            <th>דרישת הרף המינימלי — ארגז חול</th>
+            <th>סטטוס התאמה</th>
+            <th>פעולה נדרשת</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="editable"><strong>מחוון אבטחת מידע ופרטיות</strong><br><small>סוג מידע, עמידה ב-ISO, מבדקי PT, הזדהות אחידה</small></td>
+            <td><span class="badge-dev editable">בפיתוח</span></td>
+            <td class="editable">גד מרגי מגדיר מחוון מחייב לכל ספק — לפני 1.6.2026</td>
+          </tr>
+          <tr>
+            <td class="editable"><strong>מידע על היזם/ספק — בשלות ויכולת</strong><br><small>חברה, ארגון, בעלות, יכולת עומסים ותמיכה</small></td>
+            <td><span class="badge-partial editable">עמידה חלקית</span></td>
+            <td class="editable">הוספת שדות חובה בטופס ההגשה: רגולציות, תקנים, היקף לקוחות קיים</td>
+          </tr>
+          <tr>
+            <td class="editable"><strong>תיחום — היקף, זמן, סוג מידע</strong><br><small>מספר תלמידים/מורים, משך הזמן, סוג המידע</small></td>
+            <td><span class="badge-dev editable">בפיתוח</span></td>
+            <td class="editable">הסכם תיחום מחייב נחתם עם כל ספק לפני פתיחת הפעילות</td>
+          </tr>
+          <tr>
+            <td class="editable"><strong>יכולת איסוף נתוני אפקטיביות</strong><br><small>הספק מעביר למשרד נתונים על אפקטיביות המהלך</small></td>
+            <td><span class="badge-partial editable">עמידה חלקית</span></td>
+            <td class="editable">הגדרת מדדי אפקטיביות מחייבים לפני הפעלה — לא רק הצהרה של הספק</td>
+          </tr>
+          <tr>
+            <td class="editable"><strong>בשלות ותמיכה — מוכנות להפעלה מיוני 2026</strong><br><small>היקף משתמשים בו-זמנית, מערך תמיכה בשעות פעילות</small></td>
+            <td><span class="badge-improve editable">טעון שיפור</span></td>
+            <td class="editable">בדיקת עומסים מוכחת לפני כניסה למאגר — לא הצהרה בלבד</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 7: EXECUTIVE SUMMARY -->
+  <section id="executive-summary" class="section">
+    <div class="section-header editable">📝 סיכום מנהלים והמלצות</div>
+    <div class="executive-section">
+      <h2 style="text-align:center;margin-bottom:25px;color:#f39c12;" class="editable">סיכום ביצועי</h2>
+      <div class="exec-grid">
+        <div class="exec-card">
+          <h4>📊 רמת חדשנות</h4>
+          <p class="editable">6.5/10 — חדשנות רגולטורית בינונית-גבוהה<br>ארגז חול מבוקר — הסיכון המרכזי הוא אבטחתי, לא פדגוגי</p>
+        </div>
+        <div class="exec-card">
+          <h4>🔐 סיכון האבטחה</h4>
+          <p class="editable">הסיכון הגבוה ביותר (81) — חשיפת מידע קטינים<br>אין לפעיל כלי ללא מחוון אבטחה מאושר של גד מרגי</p>
+        </div>
+        <div class="exec-card">
+          <h4>⚠️ רמת סיכון כוללת</h4>
+          <p class="editable">2 סיכונים גבוהים (81, 64) + 1 בינוני (42)<br>ניתן למיתון מלא עם יישום המחוון והתיחום לפני הפעלה</p>
+        </div>
+      </div>
+      <div class="recommendations-list">
+        <h3>💡 המלצות מרכזיות</h3>
+        <div class="rec-item editable">
+          <strong>1. גד מרגי מאשר כל כלי לפני כניסתו למאגר — ללא יוצא מן הכלל</strong><br>
+          הגדרת מחוון אבטחת מידע מחייב (ISO, PT, הזדהות אחידה, סוג מידע) — כלי שלא עמד בו אינו נכנס למאגר, גם אם הצעתו פדגוגית מצוינת
+        </div>
+        <div class="rec-item editable">
+          <strong>2. כלים ללא ISO — סביבת ניסוי אנונימית בלבד</strong><br>
+          כל כלי שטרם השלים אישור תקן אבטחה מוכח יופעל אך ורק על נתונים אנונימיים — ללא שם תלמיד, ת"ז או כל פרט מזהה אחר
+        </div>
+        <div class="rec-item editable">
+          <strong>3. הסכם תיחום מחייב — מספר משתמשים, תאריך סיום, סוג מידע</strong><br>
+          נחתם עם כל ספק לפני פתיחת הפעילות. כולל מנגנון "כיבוי" אוטומטי בתום התקופה ואיסור מוחלט על המשך שימוש ללא אישור מחודש
+        </div>
+        <div class="rec-item editable">
+          <strong>4. ביקורת פנימית לאחר הפיילוט — ממצאים לקטלוג</strong><br>
+          לאחר 2.7.2026 — ביקורת אבטחת מידע לכל כלי שהופעל. ממצאים מועברים למסלול אישור הקטלוג הרגיל. כלי שגרם לאירוע — לא יאושר לקטלוג
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:30px;">
+        <p class="editable" style="opacity:0.75;font-size:0.95em;">צעדים מיידיים: (1) גד מרגי מגדיר מחוון — עד 1.6.2026 | (2) בדיקת ספקים לפי מחוון — עד 15.6.2026 | (3) חתימת הסכמי תיחום — לפני 21.6.2026 | (4) ביקורת פנים — אחרי 2.7.2026</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p class="editable">דוח ניהול סיכונים — קיץ בינה מלאכותית 2026 | משרד החינוך — התוכנית הלאומית לבינה מלאכותית | מאי 2026</p>
+    <p style="margin-top:8px;">מבוסס על: קול קורא מכינת קיץ 2026 | רף מינימלי ארגז חול — גד מרגי | עקרונות RRI | חוזר מנכ"ל לאסדרת חדשנות</p>
+    <p style="margin-top:10px;"><strong>פיתוח ועיצוב המוצר: ד"ר אסף אוזן</strong></p>
+  </footer>
+</div>
+
+<script>
+let editMode = false;
+function toggleEdit() {
+  editMode = !editMode;
+  const btn = document.querySelector('.edit-toggle');
+  const all = document.querySelectorAll('.editable');
+  all.forEach(el => el.setAttribute('contenteditable', editMode ? 'true' : 'false'));
+  btn.textContent = editMode ? '✅ סיום עריכה' : '🎨 התחל עריכה';
+  btn.classList.toggle('active', editMode);
+  const msg = document.getElementById('successMessage');
+  msg.textContent = editMode ? '✅ מצב עריכה הופעל!' : '💾 השינויים נשמרו בדף';
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 2500);
+}
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('backToTop');
+  btn.classList.toggle('visible', window.scrollY > 400);
+});
+</script>
+</body>
+</html>
